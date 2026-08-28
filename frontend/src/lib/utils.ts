@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatCurrency(amount: number, currency = "INR"): str {
+export function formatCurrency(amount: number, currency = "INR"): string {
   try {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
