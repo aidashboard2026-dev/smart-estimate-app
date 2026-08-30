@@ -91,6 +91,7 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ isOpen, onClose, onA
           ) : (
             items.map(item => {
               const isSelected = selectedIds.has(item.id);
+              const rate = Number(item.rate ?? 0);
               return (
                 <div
                   key={item.id}
@@ -114,7 +115,7 @@ export const ItemSelector: React.FC<ItemSelectorProps> = ({ isOpen, onClose, onA
                   </div>
 
                   <div className="text-right">
-                    <div className="text-xs font-semibold text-emerald-400">₹{item.rate.toFixed(2)}</div>
+                    <div className="text-xs font-semibold text-emerald-400">₹{rate.toFixed(2)}</div>
                     <div className="text-[10px] text-slate-400">Per {item.unit}</div>
                   </div>
                 </div>

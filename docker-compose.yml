@@ -37,6 +37,7 @@ services:
     restart: always
 
     environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
       DATABASE_ASYNC_URL: ${DATABASE_ASYNC_URL:-postgresql+asyncpg://postgres:postgres_secret_key@db:5432/business_docs}
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}

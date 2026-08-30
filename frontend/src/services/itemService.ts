@@ -7,10 +7,33 @@ export const itemService = {
     return res.data;
   },
 
-  async createItem(data: Partial<Item>): Promise<Item> {
+//   async createItem(data: Partial<Item>): Promise<Item> {
+//   const res = await api.post('/items', data);
+//   return res.data;
+// },
+
+//   async getItem(id: string): Promise<Item> {
+//     const res = await api.get(`/items/${id}`);
+//     return res.data;
+//   },
+async createItem(data: Partial<Item>): Promise<Item> {
+  console.log('CREATE ITEM PAYLOAD:', data);
+
+  try {
     const res = await api.post('/items', data);
+
+    console.log('CREATE ITEM RESPONSE:', res.data);
+
     return res.data;
-  },
+  } catch (error: any) {
+    console.error('CREATE ITEM FAILED');
+    console.error('Status:', error?.response?.status);
+    console.error('Data:', error?.response?.data);
+    console.error('Request:', error?.config?.data);
+
+    throw error;
+  }
+},
 
   async updateItem(id: string, data: Partial<Item>): Promise<Item> {
     const res = await api.put(`/items/${id}`, data);

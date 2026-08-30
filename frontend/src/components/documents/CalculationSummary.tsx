@@ -1,21 +1,27 @@
 import React, { useState } from 'react';
-import { DollarSign, CreditCard, CheckCircle2, AlertCircle, Plus } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { useDocumentStore } from '../../stores/documentStore';
 import { api } from '../../services/api';
 import { toast } from 'sonner';
 
 export const CalculationSummary: React.FC = () => {
-  const { activeDocument, updateActiveDocument } = useDocumentStore();
+  const { activeDocument, setActiveDocument, updateActiveDocument } = useDocumentStore();
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('UPI');
 
   if (!activeDocument) return null;
 
+  const subtotal = Number(activeDocument.subtotal ?? 0);
+  const taxAmount = Number(activeDocument.tax_amount ?? 0);
+  const totalAmount = Number(activeDocument.total_amount ?? 0);
+  const paidAmount = Number(activeDocument.paid_amount ?? 0);
+  const balanceAmount = Number(activeDocument.balance_amount ?? 0);
+
   const handleRecordPayment = async () => {
     if (!paymentAmount || parseFloat(paymentAmount) <= 0) return;
     try {
-      const res = await api.post(`/documents/${activeDocument.id}/payments`, {
+      await api.post(`/documents/${activeDocument.id}/payments`, {
         amount: parseFloat(paymentAmount),
         method: paymentMethod,
         payment_date: new Date().toISOString().split('T')[0]
@@ -23,10 +29,9 @@ export const CalculationSummary: React.FC = () => {
       toast.success('Payment recorded successfully');
       setShowPaymentModal(false);
       setPaymentAmount('');
-      
-      // Refresh active document
+
       const refreshed = await api.get(`/documents/${activeDocument.id}`);
-      updateActiveDocument(refreshed.data);
+      setActiveDocument(refreshed.data);
     } catch (e) {
       toast.error('Failed to record payment');
     }
@@ -34,7 +39,6 @@ export const CalculationSummary: React.FC = () => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
-      {/* Notes / Terms */}
       <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between">
         <div>
           <label className="text-xs font-semibold text-slate-300 block mb-1">Document Terms & Notes</label>
@@ -48,14 +52,12 @@ export const CalculationSummary: React.FC = () => {
         </div>
       </div>
 
-      {/* Financial Calculations Box */}
       <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3 glass-card">
         <div className="flex items-center justify-between text-xs text-slate-300">
           <span>Subtotal</span>
-          <span className="font-semibold text-slate-100">₹{activeDocument.subtotal.toFixed(2)}</span>
+          <span className="font-semibold text-slate-100">Rs. {subtotal.toFixed(2)}</span>
         </div>
 
-        {/* Discount Input Row */}
         <div className="flex items-center justify-between text-xs text-slate-300">
           <div className="flex items-center gap-2">
             <span>Discount</span>
@@ -64,7 +66,7 @@ export const CalculationSummary: React.FC = () => {
               onChange={(e) => updateActiveDocument({ discount_type: e.target.value as any })}
               className="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-[10px] text-slate-300"
             >
-              <option value="fixed">Fixed ₹</option>
+              <option value="fixed">Fixed Rs.</option>
               <option value="percentage">Percentage %</option>
             </select>
           </div>
@@ -76,27 +78,25 @@ export const CalculationSummary: React.FC = () => {
           />
         </div>
 
-        {/* Tax */}
         <div className="flex items-center justify-between text-xs text-slate-300">
           <span>Tax / GST</span>
-          <span className="font-semibold text-slate-100">₹{activeDocument.tax_amount.toFixed(2)}</span>
+          <span className="font-semibold text-slate-100">Rs. {taxAmount.toFixed(2)}</span>
         </div>
 
         <div className="border-t border-slate-800 pt-2 flex items-center justify-between">
           <span className="text-sm font-bold text-slate-100">Total Amount</span>
-          <span className="text-base font-bold text-indigo-400">₹{activeDocument.total_amount.toFixed(2)}</span>
+          <span className="text-base font-bold text-indigo-400">Rs. {totalAmount.toFixed(2)}</span>
         </div>
 
-        {/* Paid & Balance */}
         <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400">Paid Amount</span>
-            <span className="font-semibold text-emerald-400">₹{activeDocument.paid_amount.toFixed(2)}</span>
+            <span className="font-semibold text-emerald-400">Rs. {paidAmount.toFixed(2)}</span>
           </div>
 
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400">Balance Due</span>
-            <span className="font-bold text-rose-400">₹{activeDocument.balance_amount.toFixed(2)}</span>
+            <span className="font-bold text-rose-400">Rs. {Number(balanceAmount).toFixed(2)}</span>
           </div>
 
           <button
@@ -109,18 +109,17 @@ export const CalculationSummary: React.FC = () => {
         </div>
       </div>
 
-      {/* Record Payment Modal */}
       {showPaymentModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in">
           <div className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl space-y-4">
             <h3 className="font-semibold text-sm text-slate-100">Record Payment</h3>
             <div>
-              <label className="text-[11px] text-slate-400 block mb-1">Amount (₹)</label>
+              <label className="text-[11px] text-slate-400 block mb-1">Amount (Rs.)</label>
               <input
                 type="number"
                 value={paymentAmount}
                 onChange={(e) => setPaymentAmount(e.target.value)}
-                placeholder={activeDocument.balance_amount.toString()}
+                placeholder={balanceAmount.toString()}
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none"
               />
             </div>

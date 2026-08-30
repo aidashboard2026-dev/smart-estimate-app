@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, ArrowUp, ArrowDown, Move, Box } from 'lucide-react';
+import { Plus, Trash2, ArrowUp, ArrowDown, Box } from 'lucide-react';
 import { useDocumentStore } from '../../stores/documentStore';
 import { DocumentTable, DocumentRow } from '../../types/document';
 import { ItemSelector } from './ItemSelector';
@@ -116,18 +116,21 @@ export const SpreadsheetTable: React.FC<SpreadsheetTableProps> = ({ table }) => 
   };
 
   const handleAddSelectedItems = (selectedItems: Item[]) => {
-    const newRows: DocumentRow[] = selectedItems.map((item, idx) => ({
-      position: table.rows.length + idx,
-      item_id: item.id,
-      cell_data: {
-        'S.No': table.rows.length + idx + 1,
-        'Item / Description': item.name,
-        'Quantity': 1,
-        'Rate': item.rate,
-        'Tax': `${item.tax_rate}%`,
-        'Amount': item.rate.toFixed(2)
-      }
-    }));
+    const newRows: DocumentRow[] = selectedItems.map((item, idx) => {
+      const rate = Number(item.rate ?? 0);
+      return {
+        position: table.rows.length + idx,
+        item_id: item.id,
+        cell_data: {
+          'S.No': table.rows.length + idx + 1,
+          'Item / Description': item.name,
+          'Quantity': 1,
+          'Rate': rate,
+          'Tax': `${item.tax_rate}%`,
+          'Amount': rate.toFixed(2)
+        }
+      };
+    });
 
     const updatedTables = activeDocument.tables.map(t => {
       if (t.id === table.id || (!t.id && t.name === table.name)) {

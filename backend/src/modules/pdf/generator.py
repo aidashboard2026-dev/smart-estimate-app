@@ -23,6 +23,6 @@ class PDFGenerator:
         try:
             from weasyprint import HTML
             return HTML(string=html_content).write_pdf()
-        except Exception as e:
-            logger.warning(f"WeasyPrint binary failed or not installed, returning raw HTML bytes fallback: {e}")
-            return html_content.encode("utf-8")
+        except Exception as exc:
+            logger.exception("WeasyPrint failed to generate PDF.")
+            raise RuntimeError("PDF generation failed.") from exc

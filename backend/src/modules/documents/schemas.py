@@ -1,6 +1,6 @@
 from decimal import Decimal
 from typing import List, Optional
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import date, time, datetime
 from src.modules.clients.schemas import ClientResponse
 
@@ -21,7 +21,7 @@ class DocumentRowSchema(BaseModel):
     id: Optional[str] = None
     item_id: Optional[str] = None
     position: int = 0
-    cell_data: dict = {}
+    cell_data: dict = Field(default_factory=dict)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -32,8 +32,8 @@ class DocumentTableSchema(BaseModel):
     sort_order: int = 0
     row_count: int = 0
     col_count: int = 0
-    columns: List[DocumentColumnSchema] = []
-    rows: List[DocumentRowSchema] = []
+    columns: List[DocumentColumnSchema] = Field(default_factory=list)
+    rows: List[DocumentRowSchema] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -59,7 +59,7 @@ class DocumentBase(BaseModel):
     notes: Optional[str] = None
     is_pinned: bool = False
     is_archived: bool = False
-    metadata_json: Optional[dict] = {}
+    metadata_json: Optional[dict] = Field(default_factory=dict)
 
 
 class DocumentCreate(BaseModel):
@@ -90,6 +90,7 @@ class DocumentUpdate(BaseModel):
     is_pinned: Optional[bool] = None
     is_archived: Optional[bool] = None
     metadata_json: Optional[dict] = None
+    tables: Optional[List[DocumentTableSchema]] = None
 
 
 class DocumentResponse(DocumentBase):
@@ -99,6 +100,6 @@ class DocumentResponse(DocumentBase):
     created_at: datetime
     updated_at: datetime
     client: Optional[ClientResponse] = None
-    tables: List[DocumentTableSchema] = []
+    tables: List[DocumentTableSchema] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)

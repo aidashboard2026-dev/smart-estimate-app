@@ -25,26 +25,69 @@ export const ItemsList: React.FC = () => {
     fetchItems();
   }, [search]);
 
-  const handleSaveItem = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingItem?.name || !editingItem?.rate) {
-      return toast.error('Item name and rate are required');
-    }
-    try {
-      if (editingItem.id) {
-        await itemService.updateItem(editingItem.id, editingItem);
-        toast.success('Item updated');
-      } else {
-        await itemService.createItem(editingItem);
-        toast.success('Item created');
-      }
-      setShowModal(false);
-      setEditingItem(null);
-      fetchItems();
-    } catch (err) {
-      toast.error('Failed to save item');
-    }
+ const handleSaveItem = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  const name = editingItem?.name?.trim();
+  const rate = Number(editingItem?.rate);
+
+  if (!name) {
+    toast.error('Item name is required');
+    return;
+  }
+
+  if (!Number.isFinite(rate) || rate <= 0) {
+    toast.error('Rate must be greater than 0');
+    return;
+  }
+
+  const payload = {
+    name,
+    rate,
+    sku: editingItem?.sku?.trim() || undefined,
+    stock: Number(editingItem?.stock ?? 0),
+    unit: editingItem?.unit || 'Pcs',
+    tax_rate: Number(editingItem?.tax_rate ?? 0),
+    quantity: Number(editingItem?.quantity ?? 0),
+    reserved: Number(editingItem?.reserved ?? 0),
+    low_stock_threshold: Number(editingItem?.low_stock_threshold ?? 0),
+    is_active: editingItem?.is_active ?? true,
+    description: editingItem?.description || undefined,
+    category_id: editingItem?.category_id || undefined,
   };
+
+  try {
+    setLoading(true);
+
+    if (editingItem?.id) {
+      await itemService.updateItem(editingItem.id, payload);
+      toast.success('Item updated successfully');
+    } else {
+      const createdItem = await itemService.createItem(payload);
+
+      console.log('Created item:', createdItem);
+
+      toast.success('Item created successfully');
+    }
+
+    setShowModal(false);
+    setEditingItem(null);
+
+    await fetchItems();
+  } catch (err: any) {
+    console.error('SAVE ITEM ERROR:', err);
+    console.error('STATUS:', err?.response?.status);
+    console.error('RESPONSE:', err?.response?.data);
+
+    toast.error(
+      err?.response?.data?.detail ||
+      err?.response?.data?.message ||
+      'Failed to save item'
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleBulkDelete = async () => {
     if (!window.confirm(`Delete ${selectedIds.size} selected item(s)?`)) return;
@@ -103,10 +146,23 @@ export const ItemsList: React.FC = () => {
           </div>
 
           <button
-            onClick={() => {
-              setEditingItem({ name: '', rate: 0, unit: 'Pcs', tax_rate: 0, stock: 0 });
-              setShowModal(true);
-            }}
+           onClick={() => {
+  setEditingItem({
+    name: '',
+    rate: 0,
+    sku: '',
+    quantity: 0,
+    stock: 0,
+    reserved: 0,
+    unit: 'Pcs',
+    tax_rate: 0,
+    low_stock_threshold: 5,
+    is_active: true,
+    description: '',
+  });
+
+  setShowModal(true);
+}}
             className="h-9 px-4 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl flex items-center gap-1.5 shadow-lg shadow-indigo-600/20"
           >
             <Plus className="w-4 h-4" />
@@ -136,36 +192,39 @@ export const ItemsList: React.FC = () => {
         </div>
       ) : viewMode === 'card' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {items.map(item => (
-            <div
-              key={item.id}
-              onDoubleClick={() => { setEditingItem(item); setShowModal(true); }}
-              className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-3 glass-card relative group"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="font-semibold text-sm text-slate-100">{item.name}</h3>
-                  <span className="text-[10px] text-slate-400 font-mono">SKU: {item.sku || 'N/A'}</span>
+          {items.map(item => {
+            const rate = Number(item.rate ?? 0);
+            return (
+              <div
+                key={item.id}
+                onDoubleClick={() => { setEditingItem(item); setShowModal(true); }}
+                className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-3 glass-card relative group"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="font-semibold text-sm text-slate-100">{item.name}</h3>
+                    <span className="text-[10px] text-slate-400 font-mono">SKU: {item.sku || 'N/A'}</span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(item.id)}
+                    onChange={() => {
+                      const next = new Set(selectedIds);
+                      if (next.has(item.id)) next.delete(item.id);
+                      else next.add(item.id);
+                      setSelectedIds(next);
+                    }}
+                    className="rounded border-slate-700 text-indigo-600 focus:ring-0"
+                  />
                 </div>
-                <input
-                  type="checkbox"
-                  checked={selectedIds.has(item.id)}
-                  onChange={() => {
-                    const next = new Set(selectedIds);
-                    if (next.has(item.id)) next.delete(item.id);
-                    else next.add(item.id);
-                    setSelectedIds(next);
-                  }}
-                  className="rounded border-slate-700 text-indigo-600 focus:ring-0"
-                />
-              </div>
 
-              <div className="flex items-baseline justify-between pt-2 border-t border-slate-800/60">
-                <span className="text-base font-bold text-emerald-400">₹{item.rate.toFixed(2)}</span>
-                <span className="text-[11px] text-slate-400">Stock: {item.stock} {item.unit}</span>
+                <div className="flex items-baseline justify-between pt-2 border-t border-slate-800/60">
+                  <span className="text-base font-bold text-emerald-400">₹{rate.toFixed(2)}</span>
+                  <span className="text-[11px] text-slate-400">Stock: {item.stock} {item.unit}</span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="border border-slate-800 rounded-2xl overflow-hidden bg-slate-900/60">
@@ -181,16 +240,19 @@ export const ItemsList: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {items.map((item, idx) => (
-                <tr key={item.id} onDoubleClick={() => { setEditingItem(item); setShowModal(true); }} className="border-b border-slate-800/40 hover:bg-slate-800/40 cursor-pointer">
-                  <td className="p-3 text-slate-500 font-mono">{idx + 1}</td>
-                  <td className="p-3 font-medium text-slate-100">{item.name}</td>
-                  <td className="p-3 text-slate-400 font-mono">{item.sku || 'N/A'}</td>
-                  <td className="p-3 text-right font-semibold text-emerald-400">₹{item.rate.toFixed(2)}</td>
-                  <td className="p-3 text-right">{item.stock}</td>
-                  <td className="p-3 text-center text-slate-400">{item.unit}</td>
-                </tr>
-              ))}
+              {items.map((item, idx) => {
+                const rate = Number(item.rate ?? 0);
+                return (
+                  <tr key={item.id} onDoubleClick={() => { setEditingItem(item); setShowModal(true); }} className="border-b border-slate-800/40 hover:bg-slate-800/40 cursor-pointer">
+                    <td className="p-3 text-slate-500 font-mono">{idx + 1}</td>
+                    <td className="p-3 font-medium text-slate-100">{item.name}</td>
+                    <td className="p-3 text-slate-400 font-mono">{item.sku || 'N/A'}</td>
+                    <td className="p-3 text-right font-semibold text-emerald-400">₹{rate.toFixed(2)}</td>
+                    <td className="p-3 text-right">{item.stock}</td>
+                    <td className="p-3 text-center text-slate-400">{item.unit}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

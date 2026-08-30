@@ -17,17 +17,3 @@ export interface Item {
   created_at: string;
   updated_at: string;
 }
-
-export interface Client {
-  id: string;
-  user_id: string;
-  name: string;
-  address?: string;
-  phone?: string;
-  email?: string;
-  gst_number?: string;
-  notes?: string;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-}

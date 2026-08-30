@@ -2,6 +2,15 @@ from decimal import Decimal
 from typing import List, Dict, Any
 
 
+def _to_decimal(value: Any, default: Decimal = Decimal("0.00")) -> Decimal:
+    if value is None or value == "":
+        return default
+    try:
+        return Decimal(str(value).replace("%", "").strip())
+    except Exception:
+        return default
+
+
 def calculate_document_totals(
     rows_data: List[Dict[str, Any]],
     discount_amount: Decimal = Decimal("0.00"),
@@ -18,9 +27,9 @@ def calculate_document_totals(
     for row in rows_data:
         cell = row.get("cell_data", {})
         # Extract rate, qty, tax
-        rate = Decimal(str(cell.get("Rate", cell.get("rate", 0))))
-        qty = Decimal(str(cell.get("Quantity", cell.get("quantity", cell.get("Count", cell.get("count", 1))))))
-        tax_pct = Decimal(str(cell.get("Tax", cell.get("tax", cell.get("GST", cell.get("gst", 0))))).replace("%", ""))
+        rate = _to_decimal(cell.get("Rate", cell.get("rate", 0)))
+        qty = _to_decimal(cell.get("Quantity", cell.get("quantity", cell.get("Count", cell.get("count", 1)))), Decimal("1.00"))
+        tax_pct = _to_decimal(cell.get("Tax", cell.get("tax", cell.get("GST", cell.get("gst", 0)))))
 
         line_subtotal = rate * qty
         line_tax = line_subtotal * (tax_pct / Decimal("100"))

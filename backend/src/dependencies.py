@@ -2,6 +2,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Header, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.config import settings
 from src.core.database import get_db_session
 from src.core.security import CurrentUser, verify_firebase_token
 
@@ -23,13 +24,19 @@ async def get_current_user(
                 headers={"WWW-Authenticate": "Bearer"},
             )
     
-    # Dev mode / local fallback
-    dev_uid = x_dev_user_id or "dev-user-001"
-    return CurrentUser(
-        uid=dev_uid,
-        email="dev@business.local",
-        display_name="Dev Business Owner",
-        role="admin"
+    if settings.is_development:
+        dev_uid = x_dev_user_id or "dev-user-001"
+        return CurrentUser(
+            uid=dev_uid,
+            email="dev@business.local",
+            display_name="Dev Business Owner",
+            role="admin"
+        )
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Missing authentication credentials.",
+        headers={"WWW-Authenticate": "Bearer"},
     )
 
 

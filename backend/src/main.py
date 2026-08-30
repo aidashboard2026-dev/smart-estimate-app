@@ -11,26 +11,18 @@ from src.core.logging import setup_logging
 from src.core.security import initialize_firebase
 
 # Import ORM models so Alembic/SQLAlchemy detects them
-from src.modules.users.models import User
-from src.modules.business.models import BusinessProfile
-from src.modules.clients.models import Client
-from src.modules.categories.models import Category
-from src.modules.items.models import Item
-from src.modules.documents.models import Document, DocumentTable, DocumentColumn, DocumentRow
-from src.modules.payments.models import Payment
-from src.modules.audit.models import AuditLog
-
-# Import API Routers
-from src.modules.users.router import router as users_router
-from src.modules.business.router import router as business_router
-from src.modules.clients.router import router as clients_router
-from src.modules.items.router import router as items_router
-from src.modules.documents.router import router as documents_router
-from src.modules.payments.router import router as payments_router
-from src.modules.search.router import router as search_router
-from src.modules.dashboard.router import router as dashboard_router
-from src.modules.pdf.router import router as pdf_router
-from src.modules.ai.router import router as ai_router
+from src.modules.users import User, users_router
+from src.modules.business import BusinessProfile, business_router
+from src.modules.clients import Client, clients_router
+from src.modules.categories import Category
+from src.modules.items import Item, items_router
+from src.modules.documents import Document, DocumentTable, DocumentColumn, DocumentRow, documents_router
+from src.modules.payments import Payment, payments_router
+from src.modules.audit import AuditLog
+from src.modules.search import search_router
+from src.modules.dashboard import dashboard_router
+from src.modules.pdf import pdf_router
+from src.modules.ai import ai_router
 
 setup_logging()
 logger = logging.getLogger(__name__)

@@ -3,15 +3,14 @@ import { Sidebar } from './Sidebar';
 import { MobileHeader } from './MobileHeader';
 import { MobileDrawer } from './MobileDrawer';
 import { GlobalSearchModal } from './GlobalSearchModal';
-import { DocumentWorkspace } from '../documents/DocumentWorkspace';
+import { DocumentWorkspace } from '../documents';
 import { ItemsList } from '../items/ItemsList';
 import { ClientsList } from '../clients/ClientsList';
 import { SettingsPage } from '../settings/SettingsPage';
 import { Dashboard } from '../dashboard/Dashboard';
 import { AiAssistant } from '../ai/AiAssistant';
-import { useUIStore } from '../../stores/uiStore';
-import { useDocumentStore } from '../../stores/documentStore';
-import { documentService } from '../../services/documentService';
+import { useUIStore, useDocumentStore } from '../../stores';
+import { documentService } from '../../services';
 
 export const AppLayout: React.FC = () => {
   const { activeTab } = useUIStore();

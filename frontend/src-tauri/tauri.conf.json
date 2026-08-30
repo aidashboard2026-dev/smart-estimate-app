@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "DocuPrime — AI Business Document Platform",
+        "title": "DocuPrime - AI Business Document Platform",
         "width": 1280,
         "height": 800,
         "resizable": true,

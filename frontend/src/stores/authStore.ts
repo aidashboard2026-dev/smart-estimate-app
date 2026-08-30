@@ -8,10 +8,15 @@ interface AuthState {
   logout: () => void;
 }
 
+const devUser = import.meta.env.DEV
+  ? { uid: 'dev-user-001', email: 'developer@example.com', displayName: 'Dev Owner' }
+  : null;
+const initialToken = localStorage.getItem('auth_token') || (import.meta.env.DEV ? 'dev-token' : null);
+
 export const useAuthStore = create<AuthState>((set) => ({
-  user: { uid: 'dev-user-001', email: 'developer@example.com', displayName: 'Dev Owner' },
-  token: localStorage.getItem('auth_token') || 'dev-token',
-  isAuthenticated: true,
+  user: devUser,
+  token: initialToken,
+  isAuthenticated: Boolean(initialToken),
   setUser: (user, token) => {
     localStorage.setItem('auth_token', token);
     set({ user, token, isAuthenticated: true });

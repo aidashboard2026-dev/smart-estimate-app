@@ -11,15 +11,3 @@ export const aiService = {
     return res.data;
   }
 };
-
-export const settingsService = {
-  async getBusinessProfile() {
-    const res = await api.get('/business');
-    return res.data;
-  },
-
-  async updateBusinessProfile(data: any) {
-    const res = await api.put('/business', data);
-    return res.data;
-  }
-};

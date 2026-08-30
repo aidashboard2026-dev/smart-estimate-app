@@ -108,7 +108,7 @@ export const GlobalSearchModal: React.FC = () => {
                             <div className="text-[10px] text-slate-400">{doc.document_type} #{doc.document_number} {doc.client_name ? `• ${doc.client_name}` : ''}</div>
                           </div>
                         </div>
-                        <span className="text-xs font-semibold text-indigo-400">₹{doc.total_amount.toFixed(2)}</span>
+                        <span className="text-xs font-semibold text-indigo-400">₹{Number(doc.total_amount ?? 0).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
@@ -161,7 +161,7 @@ export const GlobalSearchModal: React.FC = () => {
                             <div className="text-[10px] text-slate-400">SKU: {item.sku || 'N/A'} • Unit: {item.unit}</div>
                           </div>
                         </div>
-                        <span className="text-xs font-semibold text-emerald-400">₹{item.rate.toFixed(2)}</span>
+                        <span className="text-xs font-semibold text-emerald-400">₹{Number(item.rate ?? 0).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>

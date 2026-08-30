@@ -1,5 +1,6 @@
 from typing import List, Optional
-from sqlalchemy import select, or_
+from datetime import datetime
+from sqlalchemy import select, or_, func
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.common.base_repository import BaseRepository
@@ -17,8 +18,7 @@ class DocumentRepository(BaseRepository[Document]):
             .options(
                 selectinload(Document.client),
                 selectinload(Document.tables).selectinload(DocumentTable.columns),
-                selectinload(Document.tables).selectinload(DocumentRow.item),
-                selectinload(Document.tables).selectinload(DocumentTable.rows)
+                selectinload(Document.tables).selectinload(DocumentTable.rows).selectinload(DocumentRow.item)
             )
         )
         result = await self.session.execute(query)
@@ -64,9 +64,12 @@ class DocumentRepository(BaseRepository[Document]):
         return list(result.scalars().all())
 
     async def get_next_number(self, user_id: str, doc_type: str, prefix: str = "INV", start_num: int = 1) -> str:
-        query = select(Document).where(Document.user_id == user_id, Document.document_type == doc_type)
+        query = select(func.count()).select_from(Document).where(
+            Document.user_id == user_id,
+            Document.document_type == doc_type,
+        )
         result = await self.session.execute(query)
-        count = len(list(result.scalars().all()))
+        count = result.scalar_one() or 0
         num = start_num + count
-        year = datetime.now().year if 'datetime' in locals() else 2026
+        year = datetime.now().year
         return f"{prefix[:3].upper()}-{year}-{num:04d}"

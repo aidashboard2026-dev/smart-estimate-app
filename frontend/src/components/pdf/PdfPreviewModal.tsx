@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Download, Printer, Share2, Check } from 'lucide-react';
+import { X, Download, Printer } from 'lucide-react';
 import { pdfService } from '../../services/pdfService';
 import { toast } from 'sonner';
 
@@ -11,24 +11,34 @@ interface PdfPreviewModalProps {
 }
 
 export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ documentId, documentTitle, isOpen, onClose }) => {
-  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   React.useEffect(() => {
     if (!isOpen || !documentId) return;
+
+    let objectUrl: string | null = null;
+    setPdfUrl(null);
     setLoading(true);
+
     pdfService.generatePdf(documentId)
-      .then(setPdfBlob)
-      .catch((e) => {
+      .then((blob) => {
+        objectUrl = URL.createObjectURL(blob);
+        setPdfUrl(objectUrl);
+      })
+      .catch(() => {
         toast.error('Failed to generate PDF');
-        console.error(e);
       })
       .finally(() => setLoading(false));
+
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
   }, [isOpen, documentId]);
 
   if (!isOpen) return null;
-
-  const pdfUrl = pdfBlob ? URL.createObjectURL(pdfBlob) : null;
 
   const handleDownload = () => {
     if (!pdfUrl) return;
@@ -51,10 +61,9 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ documentId, do
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
       <div className="w-full max-w-4xl h-[90vh] bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-        {/* Modal Toolbar Header */}
         <div className="p-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-xs text-slate-100">{documentTitle} — Official PDF Document</span>
+            <span className="font-semibold text-xs text-slate-100">{documentTitle} - Official PDF Document</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -82,7 +91,6 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ documentId, do
           </div>
         </div>
 
-        {/* PDF Viewer Workspace */}
         <div className="flex-1 bg-slate-950 p-4 flex items-center justify-center overflow-auto">
           {loading ? (
             <div className="text-center space-y-3">

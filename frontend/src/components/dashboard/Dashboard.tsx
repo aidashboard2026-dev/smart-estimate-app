@@ -80,7 +80,7 @@ export const Dashboard: React.FC = () => {
             <span>Total Sales</span>
             <DollarSign className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-xl font-bold text-slate-100">₹{(stats?.total_sales || 0).toFixed(2)}</div>
+          <div className="text-xl font-bold text-slate-100">₹{(Number(stats?.total_sales ?? 0)).toFixed(2)}</div>
           <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
             <TrendingUp className="w-3 h-3" />
             <span>Actual verified sales</span>
@@ -92,7 +92,7 @@ export const Dashboard: React.FC = () => {
             <span>Paid Revenue</span>
             <DollarSign className="w-4 h-4 text-indigo-400" />
           </div>
-          <div className="text-xl font-bold text-emerald-400">₹{(stats?.paid_amount || 0).toFixed(2)}</div>
+          <div className="text-xl font-bold text-emerald-400">₹{(Number(stats?.paid_amount ?? 0)).toFixed(2)}</div>
           <div className="text-[10px] text-slate-400">Collected into accounts</div>
         </div>
 
@@ -101,7 +101,7 @@ export const Dashboard: React.FC = () => {
             <span>Pending Balance</span>
             <Clock className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="text-xl font-bold text-amber-400">₹{(stats?.pending_amount || 0).toFixed(2)}</div>
+          <div className="text-xl font-bold text-amber-400">₹{(Number(stats?.pending_amount ?? 0)).toFixed(2)}</div>
           <div className="text-[10px] text-slate-400">Unpaid & partial invoices</div>
         </div>
 
@@ -129,7 +129,7 @@ export const Dashboard: React.FC = () => {
           <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
             <span className="font-medium text-slate-200">Collection Rate</span>
             <p className="text-slate-400 text-[11px] mt-1">
-              {(stats?.total_sales > 0 ? ((stats?.paid_amount / stats?.total_sales) * 100).toFixed(0) : 0)}% of your billed invoice revenue has been collected.
+              {(Number(stats?.total_sales ?? 0) > 0 ? ((Number(stats?.paid_amount ?? 0) / Number(stats?.total_sales ?? 0)) * 100).toFixed(0) : 0)}% of your billed invoice revenue has been collected.
             </p>
           </div>
           <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
@@ -173,7 +173,7 @@ export const Dashboard: React.FC = () => {
                   >
                     <td className="p-2.5 font-medium text-slate-100">{doc.title}</td>
                     <td className="p-2.5 text-slate-400">{doc.document_type}</td>
-                    <td className="p-2.5 text-right font-semibold text-indigo-400">₹{doc.total_amount.toFixed(2)}</td>
+                    <td className="p-2.5 text-right font-semibold text-indigo-400">₹{Number(doc.total_amount ?? 0).toFixed(2)}</td>
                     <td className="p-2.5 text-center">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                         {doc.payment_status}

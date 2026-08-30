@@ -1,10 +1,10 @@
-from datetime import datetime, date
-from decimal import Decimal
+from datetime import date
 from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.documents.models import Document, DocumentTable, DocumentColumn, DocumentRow
 from src.modules.documents.repository import DocumentRepository
 from src.modules.documents.schemas import DocumentCreate, DocumentUpdate
+from src.modules.documents.calculations import calculate_document_totals
 from src.modules.business.service import BusinessService
 
 
@@ -65,7 +65,7 @@ class DocumentService:
         row = DocumentRow(
             table_id=table.id,
             position=0,
-            cell_data={"S.No": 1, "Item / Description": "Sample Product/Service", "Quantity": 1, "Rate": 1000, "Amount": 1000}
+            cell_data={"S.No": 1, "Item / Description": "", "Quantity": 1, "Rate": 0, "Amount": 0}
         )
         self.session.add(row)
         await self.session.flush()
@@ -94,12 +94,66 @@ class DocumentService:
         )
 
     async def update_document(self, user_id: str, document_id: str, data: DocumentUpdate) -> Optional[Document]:
-        doc = await self.repo.get_by_id(document_id, user_id=user_id)
+        doc = await self.repo.get_with_details(document_id, user_id=user_id)
         if not doc:
             return None
-        for key, val in data.model_dump(exclude_unset=True).items():
+
+        payload = data.model_dump(exclude_unset=True)
+        tables_payload = payload.pop("tables", None)
+
+        for key, val in payload.items():
             if val is not None:
                 setattr(doc, key, val)
+
+        if tables_payload is not None:
+            doc.tables.clear()
+            await self.session.flush()
+
+            rows_for_totals = []
+            for table_idx, table_data in enumerate(tables_payload):
+                columns_payload = table_data.get("columns") or []
+                rows_payload = table_data.get("rows") or []
+
+                table = DocumentTable(
+                    document_id=doc.id,
+                    name=table_data.get("name") or "Items Table",
+                    sort_order=table_data.get("sort_order", table_idx),
+                    row_count=len(rows_payload),
+                    col_count=len(columns_payload),
+                )
+                self.session.add(table)
+                await self.session.flush()
+
+                for col_idx, col_data in enumerate(columns_payload):
+                    self.session.add(DocumentColumn(
+                        table_id=table.id,
+                        name=col_data.get("name") or f"Column {col_idx + 1}",
+                        col_type=col_data.get("col_type") or "text",
+                        width=col_data.get("width") or 150,
+                        alignment=col_data.get("alignment") or "left",
+                        format_mask=col_data.get("format_mask"),
+                        sort_order=col_data.get("sort_order", col_idx),
+                    ))
+
+                for row_idx, row_data in enumerate(rows_payload):
+                    cell_data = row_data.get("cell_data") or {}
+                    rows_for_totals.append({"cell_data": cell_data})
+                    self.session.add(DocumentRow(
+                        table_id=table.id,
+                        item_id=row_data.get("item_id"),
+                        position=row_data.get("position", row_idx),
+                        cell_data=cell_data,
+                    ))
+
+            totals = calculate_document_totals(
+                rows_for_totals,
+                discount_amount=doc.discount_amount,
+                discount_type=doc.discount_type,
+                paid_amount=doc.paid_amount,
+            )
+            for key, val in totals.items():
+                setattr(doc, key, val)
+
         await self.repo.update(doc)
         return await self.get_document(user_id, document_id)
 

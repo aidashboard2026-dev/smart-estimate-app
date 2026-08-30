@@ -43,7 +43,7 @@ class CurrentUser(BaseModel):
 
 def verify_firebase_token(token: str) -> CurrentUser:
     """Verify Firebase ID token or return mock user in dev mode."""
-    if token == "dev-token" or not settings.FIREBASE_PROJECT_ID:
+    if settings.is_development and token == "dev-token":
         # Development fallback
         return CurrentUser(
             uid="dev-user-001",
@@ -51,6 +51,9 @@ def verify_firebase_token(token: str) -> CurrentUser:
             display_name="Dev Business Owner",
             role="admin",
         )
+
+    if not settings.FIREBASE_PROJECT_ID:
+        raise ValueError("Firebase authentication is not configured.")
 
     try:
         from firebase_admin import auth
