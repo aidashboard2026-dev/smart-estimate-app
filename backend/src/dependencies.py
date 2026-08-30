@@ -28,7 +28,7 @@ async def get_current_user(
         dev_uid = x_dev_user_id or "dev-user-001"
         return CurrentUser(
             uid=dev_uid,
-            email="dev@business.local",
+            email="dev@example.com",
             display_name="Dev Business Owner",
             role="admin"
         )
