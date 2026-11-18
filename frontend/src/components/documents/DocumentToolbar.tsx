@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Undo2, Redo2, Eye, Save, CheckCircle, AlertCircle } from 'lucide-react';
 import { useDocumentStore } from '../../stores/documentStore';
 import { TableBuilder } from './TableBuilder';
@@ -7,26 +7,16 @@ import { toast } from 'sonner';
 
 interface DocumentToolbarProps {
   onOpenPdfPreview: () => void;
+  onSave: () => Promise<boolean>;
 }
 
-export const DocumentToolbar: React.FC<DocumentToolbarProps> = ({ onOpenPdfPreview }) => {
-  const { activeDocument, setActiveDocument, updateActiveDocument, undo, redo, saveStatus, setSaveStatus } = useDocumentStore();
+export const DocumentToolbar: React.FC<DocumentToolbarProps> = ({ onOpenPdfPreview, onSave }) => {
+  const { activeDocument, updateActiveDocument, undo, redo, saveStatus } = useDocumentStore();
+
 
   if (!activeDocument) return null;
 
-  const handleSave = async () => {
-    setSaveStatus('saving');
-    try {
-      const savedDocument = await documentService.updateDocument(activeDocument.id, activeDocument);
-      setActiveDocument(savedDocument);
-      setSaveStatus('saved');
-      toast.success('Document section saved');
-    } catch (e) {
-      setSaveStatus('error');
-      toast.error('Failed to save document section');
-    }
-  };
-
+  
   const handleBuildTable = (rows: number, cols: number) => {
     const newTable = {
       name: `Table (${rows}x${cols})`,
@@ -88,7 +78,7 @@ export const DocumentToolbar: React.FC<DocumentToolbarProps> = ({ onOpenPdfPrevi
 
       <div className="flex items-center gap-2">
         <button
-          onClick={handleSave}
+          onClick={onSave}
           className="h-8 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/60 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors"
         >
           <Save className="w-3.5 h-3.5 text-emerald-400" />

@@ -16,6 +16,19 @@ export const itemService = {
 //     const res = await api.get(`/items/${id}`);
 //     return res.data;
 //   },
+
+async uploadImage(file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const res = await api.post('/items/upload-image', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+
+  return res.data.image_url;
+},
 async createItem(data: Partial<Item>): Promise<Item> {
   console.log('CREATE ITEM PAYLOAD:', data);
 

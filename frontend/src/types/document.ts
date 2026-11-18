@@ -1,8 +1,11 @@
+import { Client } from './client';
+
 export type DocumentType =
   | 'Invoice'
   | 'Quotation'
   | 'Estimate'
   | 'Receipt'
+  | 'Item List'
   | 'Purchase Order'
   | 'Delivery Note'
   | 'Credit Note'
@@ -45,7 +48,7 @@ export interface Document {
   title: string;
   status: 'Draft' | 'Sent' | 'Paid' | 'Overdue' | 'Archived';
   payment_status: 'Unpaid' | 'Partially Paid' | 'Paid' | 'Overdue';
-  
+
   subtotal: number;
   discount_amount: number;
   discount_type: 'fixed' | 'percentage';
@@ -53,16 +56,18 @@ export interface Document {
   total_amount: number;
   paid_amount: number;
   balance_amount: number;
-  
+
   document_date?: string;
   document_time?: string;
   notes?: string;
   is_pinned: boolean;
   is_archived: boolean;
   metadata_json?: Record<string, any>;
-  
+
   created_at: string;
   updated_at: string;
-  client?: any;
+  client?: Client;
+  client_snapshot?: Client | null;
   tables: DocumentTable[];
 }
+

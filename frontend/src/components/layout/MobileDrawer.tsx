@@ -1,5 +1,6 @@
 import React from 'react';
-import { X, FileText, Box, Layers, Settings, Plus } from 'lucide-react';
+import { X, FileText, Box, Layers, Settings, Plus, Users, Tag } from 'lucide-react';
+import { useAuthStore } from '../../stores/authStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useDocumentStore } from '../../stores/documentStore';
 import { documentService } from '../../services/documentService';
@@ -8,6 +9,7 @@ import { toast } from 'sonner';
 export const MobileDrawer: React.FC = () => {
   const { mobileDrawerOpen, toggleMobileDrawer, setActiveTab } = useUIStore();
   const { documents, setDocuments, setActiveDocument } = useDocumentStore();
+  const { businessContext } = useAuthStore();
 
   if (!mobileDrawerOpen) return null;
 
@@ -49,9 +51,12 @@ export const MobileDrawer: React.FC = () => {
           <span>New Invoice Section</span>
         </button>
 
+
         <div className="flex-1 overflow-y-auto mt-4 space-y-1">
-          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2 pb-1">Navigation</div>
-          
+          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2 pb-1">
+            Navigation
+          </div>
+
           <button
             onClick={() => { setActiveTab('dashboard'); toggleMobileDrawer(); }}
             className="w-full px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"
@@ -77,13 +82,44 @@ export const MobileDrawer: React.FC = () => {
           </button>
 
           <button
-            onClick={() => { setActiveTab('settings'); toggleMobileDrawer(); }}
+            onClick={() => { setActiveTab('offers'); toggleMobileDrawer(); }}
             className="w-full px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"
           >
-            <Settings className="w-4 h-4 text-slate-400" />
-            <span>Settings</span>
+            <Tag className="w-4 h-4 text-indigo-400" />
+            <span>Offers</span>
           </button>
+
+          {businessContext?.role === 'owner' && (
+            <>
+              <button
+                onClick={() => { setActiveTab('staff-management'); toggleMobileDrawer(); }}
+                className="w-full px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"
+              >
+                <Users className="w-4 h-4 text-indigo-400" />
+                <span>Staff Management</span>
+              </button>
+
+              <button
+                onClick={() => { setActiveTab('settings'); toggleMobileDrawer(); }}
+                className="w-full px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"
+              >
+                <Settings className="w-4 h-4 text-slate-400" />
+                <span>Business Settings</span>
+              </button>
+            </>
+          )}
+
+          {businessContext?.role === 'staff' && (
+            <button
+              onClick={() => { setActiveTab('staff-settings'); toggleMobileDrawer(); }}
+              className="w-full px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 flex items-center gap-2.5"
+            >
+              <Settings className="w-4 h-4 text-slate-400" />
+              <span>Staff Settings</span>
+            </button>
+          )}
         </div>
+
       </div>
     </div>
   );

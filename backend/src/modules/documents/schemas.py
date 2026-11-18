@@ -67,6 +67,21 @@ class DocumentCreate(BaseModel):
     title: Optional[str] = None
     client_id: Optional[str] = None
     document_date: Optional[date] = None
+    
+class DocumentClientUpdate(BaseModel):
+    client_id: Optional[str] = None
+    name: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    gst_number: Optional[str] = None
+    address: Optional[str] = None
+    
+class DocumentItemsAdd(BaseModel):
+    item_ids: List[str] = Field(
+        ...,
+        min_length=1,
+        description="Item IDs to add to the document",
+    )
 
 
 class DocumentUpdate(BaseModel):
@@ -99,7 +114,14 @@ class DocumentResponse(DocumentBase):
     document_number: str
     created_at: datetime
     updated_at: datetime
+
     client: Optional[ClientResponse] = None
-    tables: List[DocumentTableSchema] = Field(default_factory=list)
+
+    # Client details saved specifically for this document
+    client_snapshot: Optional[dict] = None
+
+    tables: List[DocumentTableSchema] = Field(
+        default_factory=list
+    )
 
     model_config = ConfigDict(from_attributes=True)

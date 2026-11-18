@@ -5,3 +5,4 @@ export * from './documentService';
 export * from './itemService';
 export * from './pdfService';
 export * from './settingsService';
+export * from './sectionService';

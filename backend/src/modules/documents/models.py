@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import List, Optional
 from sqlalchemy import String, Text, Numeric, Integer, Boolean, Date, Time, JSON, ForeignKey
@@ -36,6 +36,12 @@ class Document(BaseModelMixin):
     is_pinned: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     metadata_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=True)
+    
+    @property
+    def client_snapshot(self):
+        return (self.metadata_json or {}).get(
+            "client_snapshot"
+        )
 
     client = relationship("Client")
     tables = relationship("DocumentTable", back_populates="document", cascade="all, delete-orphan", order_by="DocumentTable.sort_order")

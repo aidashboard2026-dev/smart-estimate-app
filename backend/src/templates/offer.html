@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <title>
+        {{ offer.title if offer else document.title }}
+    </title>
+
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #1e293b;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .page {
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 18px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .business {
+            width: 65%;
+        }
+
+        .logo {
+            max-width: 150px;
+            max-height: 65px;
+            margin-bottom: 8px;
+        }
+
+        .business-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .business-details {
+            margin-top: 5px;
+            color: #64748b;
+            white-space: pre-line;
+        }
+
+        .document-info {
+            width: 30%;
+            text-align: right;
+        }
+
+        .document-type {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4f46e5;
+            text-transform: uppercase;
+        }
+
+        .document-number {
+            margin-top: 5px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .document-date {
+            margin-top: 3px;
+            color: #64748b;
+        }
+
+        .section {
+            margin-top: 25px;
+        }
+
+        .section-title {
+            margin-bottom: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+        }
+
+        .client-box {
+            padding: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .client-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .client-details {
+            margin-top: 5px;
+            color: #64748b;
+            white-space: pre-line;
+        }
+
+        .offer-box {
+            margin-top: 25px;
+            padding: 22px;
+            border: 1px solid #c7d2fe;
+            border-radius: 10px;
+            background: #eef2ff;
+        }
+
+        .offer-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #312e81;
+        }
+
+        .offer-description {
+            margin-top: 12px;
+            color: #475569;
+            white-space: pre-line;
+        }
+
+        .offer-details {
+            display: flex;
+            gap: 30px;
+            margin-top: 18px;
+        }
+
+        .detail {
+            min-width: 130px;
+        }
+
+        .detail-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            margin-top: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .summary {
+            margin-top: 25px;
+            margin-left: auto;
+            width: 280px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .summary-label {
+            color: #64748b;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .terms {
+            margin-top: 35px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .terms-text {
+            color: #64748b;
+            white-space: pre-line;
+        }
+
+        .signature {
+            margin-top: 35px;
+            text-align: right;
+        }
+
+        .signature img {
+            max-width: 140px;
+            max-height: 60px;
+            margin-bottom: 5px;
+        }
+
+        .signature-line {
+            width: 160px;
+            margin-left: auto;
+            border-top: 1px solid #94a3b8;
+            padding-top: 5px;
+            color: #64748b;
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 35px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 9px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- =========================================================
+         HEADER
+    ========================================================== -->
+
+    <div class="header">
+
+        <div class="business">
+
+            {% if document.sections.logo and business.logo_url %}
+                <img
+                    src="{{ business.logo_url }}"
+                    class="logo"
+                    alt="Business Logo"
+                >
+            {% endif %}
+
+            {% if document.sections.business %}
+
+                <div class="business-name">
+                    {{ business.business_name or '' }}
+                </div>
+
+                <div class="business-details">
+                    {{ business.address or '' }}
+
+                    {% if business.phone %}
+                        Phone: {{ business.phone }}
+                    {% endif %}
+
+                    {% if business.email %}
+                        Email: {{ business.email }}
+                    {% endif %}
+
+                    {% if business.gst_number %}
+                        GST: {{ business.gst_number }}
+                    {% endif %}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="document-info">
+
+            <div class="document-type">
+                Offer
+            </div>
+
+            <div class="document-number">
+                {{ document.document_number }}
+            </div>
+
+            {% if document.document_date %}
+                <div class="document-date">
+                    {{ document.document_date }}
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         CLIENT
+    ========================================================== -->
+
+    {% if document.sections.client and client %}
+
+        <div class="section">
+
+            <div class="section-title">
+                Prepared For
+            </div>
+
+            <div class="client-box">
+
+                <div class="client-name">
+                    {{ client.name or '' }}
+                </div>
+
+                <div class="client-details">
+
+                    {% if client.address %}
+                        {{ client.address }}
+                    {% endif %}
+
+                    {% if client.phone %}
+                        Phone: {{ client.phone }}
+                    {% endif %}
+
+                    {% if client.email %}
+                        Email: {{ client.email }}
+                    {% endif %}
+
+                    {% if client.gst_number %}
+                        GST: {{ client.gst_number }}
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =========================================================
+         OFFER
+    ========================================================== -->
+
+    <div class="offer-box">
+
+        <div class="offer-title">
+            {{ offer.title or document.title }}
+        </div>
+
+        {% if offer.description %}
+
+            <div class="offer-description">
+                {{ offer.description }}
+            </div>
+
+        {% endif %}
+
+
+        <div class="offer-details">
+
+            {% if offer.discount is not none %}
+
+                <div class="detail">
+
+                    <div class="detail-label">
+                        Discount
+                    </div>
+
+                    <div class="detail-value">
+                        {{ offer.discount }}%
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            {% if offer.valid_until %}
+
+                <div class="detail">
+
+                    <div class="detail-label">
+                        Valid Until
+                    </div>
+
+                    <div class="detail-value">
+                        {{ offer.valid_until }}
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         SUMMARY
+    ========================================================== -->
+
+    {% if document.sections.summary %}
+
+        <div class="summary">
+
+            {% if document.subtotal > 0 %}
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+                        Subtotal
+                    </span>
+
+                    <span class="summary-value">
+                        {{ business.currency or '' }}
+                        {{ "%.2f"|format(document.subtotal) }}
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+
+            {% if document.discount_amount > 0 %}
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+                        Discount
+                    </span>
+
+                    <span class="summary-value">
+                        {{ business.currency or '' }}
+                        {{ "%.2f"|format(document.discount_amount) }}
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+
+            {% if document.total_amount > 0 %}
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+                        Total
+                    </span>
+
+                    <span class="summary-value">
+                        {{ business.currency or '' }}
+                        {{ "%.2f"|format(document.total_amount) }}
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =========================================================
+         TERMS
+    ========================================================== -->
+
+    {% if document.sections.terms and document.terms_conditions %}
+
+        <div class="terms">
+
+            <div class="section-title">
+                Terms & Conditions
+            </div>
+
+            <div class="terms-text">
+                {{ document.terms_conditions }}
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =========================================================
+         SIGNATURE
+    ========================================================== -->
+
+    {% if document.sections.signature and document.signature_url %}
+
+        <div class="signature">
+
+            <img
+                src="{{ document.signature_url }}"
+                alt="Signature"
+            >
+
+            <div class="signature-line">
+                Authorized Signature
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =========================================================
+         FOOTER
+    ========================================================== -->
+
+    <div class="footer">
+
+        {{ business.business_name or '' }}
+
+        {% if business.phone %}
+            • {{ business.phone }}
+        {% endif %}
+
+        {% if business.email %}
+            • {{ business.email }}
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

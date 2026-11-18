@@ -1,19 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  TrendingUp, FileText, DollarSign, Clock, AlertTriangle, 
-  Users, Box, Plus, Sparkles, ArrowRight 
+import {
+  TrendingUp, FileText, DollarSign, Clock, AlertTriangle,
+  Users, Box, Plus, Sparkles, ArrowRight, ClipboardList, UserPlus, UserCheck, ShieldCheck, UserX, RefreshCw
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useUIStore } from '../../stores/uiStore';
 import { useDocumentStore } from '../../stores/documentStore';
 import { documentService } from '../../services/documentService';
 import { toast } from 'sonner';
+import { auditService, AuditLog } from '../../services/auditService';
+import { useAuthStore } from '../../stores/authStore';
 
 export const Dashboard: React.FC = () => {
   const { setActiveTab } = useUIStore();
   const { setDocuments, setActiveDocument } = useDocumentStore();
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const { businessContext } = useAuthStore();
+
+  const [activities, setActivities] = useState<AuditLog[]>([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [activityError, setActivityError] = useState(false);
 
   useEffect(() => {
     api.get('/dashboard/stats')
@@ -21,6 +28,31 @@ export const Dashboard: React.FC = () => {
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (businessContext?.role !== 'owner') return;
+
+    const loadActivities = async () => {
+      try {
+        setActivityLoading(true);
+        setActivityError(false);
+
+        const response = await auditService.listAuditLogs({
+          limit: 5,
+          offset: 0,
+        });
+
+        setActivities(response.items);
+      } catch (error) {
+        console.error('Failed to load recent activities:', error);
+        setActivityError(true);
+      } finally {
+        setActivityLoading(false);
+      }
+    };
+
+    void loadActivities();
+  }, [businessContext?.role]);
 
   const handleQuickCreate = async (type: string) => {
     try {
@@ -38,6 +70,50 @@ export const Dashboard: React.FC = () => {
   if (loading) {
     return <div className="flex-1 p-8 text-center text-xs text-slate-400">Loading business analytics...</div>;
   }
+
+  const getActivityDetails = (action: string) => {
+    switch (action) {
+      case 'STAFF_INVITED':
+        return {
+          title: 'Staff Invited',
+          description: 'A staff invitation was created',
+          icon: UserPlus,
+          color: 'text-indigo-400',
+        };
+
+      case 'STAFF_ACCEPTED':
+        return {
+          title: 'Invitation Accepted',
+          description: 'Staff accepted the invitation',
+          icon: UserCheck,
+          color: 'text-emerald-400',
+        };
+
+      case 'STAFF_PERMISSIONS_UPDATED':
+        return {
+          title: 'Permissions Updated',
+          description: 'Staff permissions were changed',
+          icon: ShieldCheck,
+          color: 'text-amber-400',
+        };
+
+      case 'STAFF_REVOKED':
+        return {
+          title: 'Staff Access Revoked',
+          description: 'Staff access was revoked',
+          icon: UserX,
+          color: 'text-rose-400',
+        };
+
+      default:
+        return {
+          title: action.replaceAll('_', ' '),
+          description: 'Business activity recorded',
+          icon: ClipboardList,
+          color: 'text-slate-400',
+        };
+    }
+  };
 
   return (
     <div className="flex-1 p-6 space-y-6 overflow-y-auto">
@@ -186,6 +262,75 @@ export const Dashboard: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Recent Activity */}
+      {businessContext?.role === 'owner' && (
+        <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-4 glass-card">
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ClipboardList className="w-4 h-4 text-indigo-400" />
+              <h3 className="font-semibold text-xs text-slate-200 uppercase tracking-wider">
+                Recent Activity
+              </h3>
+            </div>
+
+            <span className="text-[10px] text-slate-500">
+              Latest 5 activities
+            </span>
+          </div>
+
+          {activityLoading ? (
+            <div className="py-6 text-center text-xs text-slate-400">
+              Loading recent activities...
+            </div>
+          ) : activityError ? (
+            <div className="py-6 text-center text-xs text-rose-400">
+              Failed to load recent activities.
+            </div>
+          ) : activities.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">
+              No recent activities found.
+            </div>
+          ) : (
+            <div className="space-y-1">
+              {activities.map((activity) => {
+                const details = getActivityDetails(activity.action);
+                const ActivityIcon = details.icon;
+
+                return (
+                  <div
+                    key={activity.id}
+                    className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-800/50 transition-colors"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">
+                      <ActivityIcon className={`w-4 h-4 ${details.color}`} />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-semibold text-slate-200">
+                        {details.title}
+                      </div>
+
+                      <div className="text-[11px] text-slate-400 mt-1">
+                        {details.description}
+                      </div>
+
+                      <div className="text-[10px] text-slate-500 mt-1">
+                        By: {activity.user_id}
+                      </div>
+
+                      <div className="text-[10px] text-slate-500 mt-1">
+                        {new Date(activity.created_at).toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

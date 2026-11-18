@@ -1,226 +1,611 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>{{ document.document_type }} - {{ document.document_number }}</title>
-  <style>
-    @page {
-      size: A4;
-      margin: 15mm;
-      @bottom-right {
-        content: "Page " counter(page) " of " counter(pages);
-        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  <head>
+    <meta charset="UTF-8" />
+
+    <title>{{ document.document_type }} - {{ document.document_number }}</title>
+
+    <style>
+      @page {
+        size: A4;
+        margin: 14mm 14mm 18mm 14mm;
+
+        @bottom-right {
+          content: "Page " counter(page) " of " counter(pages);
+          font-family: Arial, sans-serif;
+          font-size: 8pt;
+          color: #64748b;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #1e293b;
+        font-size: 9.5pt;
+        line-height: 1.45;
+      }
+
+      .top-line {
+        height: 5px;
+        background: #4f46e5;
+        margin-bottom: 18px;
+      }
+
+      .header {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 18px;
+      }
+
+      .header td {
+        vertical-align: top;
+      }
+
+      .business {
+        width: 60%;
+      }
+
+      .invoice-head {
+        width: 40%;
+        text-align: right;
+      }
+
+      .logo {
+        max-width: 150px;
+        max-height: 65px;
+        margin-bottom: 8px;
+      }
+
+      .business-name {
+        font-size: 18pt;
+        font-weight: bold;
+        color: #0f172a;
+        margin-bottom: 5px;
+      }
+
+      .business-details {
+        color: #64748b;
+        font-size: 8.5pt;
+        line-height: 1.55;
+      }
+      .business-description {
+        margin-top: 8px;
+        font-size: 8.5pt;
+        color: #64748b;
+        line-height: 1.5;
+      }
+      .invoice-title {
+        font-size: 24pt;
+        font-weight: bold;
+        color: #4f46e5;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .invoice-number {
+        margin-top: 5px;
+        font-size: 10pt;
+        font-weight: bold;
+        color: #0f172a;
+      }
+
+      .invoice-meta {
+        margin-top: 7px;
+        color: #64748b;
+        font-size: 8.5pt;
+        line-height: 1.6;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 8pt;
+        font-weight: bold;
+      }
+
+      .divider {
+        border-top: 1px solid #e2e8f0;
+        margin: 14px 0;
+      }
+
+      .client-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+      }
+
+      .client-table td {
+        width: 50%;
+        vertical-align: top;
+        padding: 12px 14px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .client-label {
+        font-size: 7.5pt;
+        font-weight: bold;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        margin-bottom: 5px;
+      }
+
+      .client-name {
+        font-size: 11pt;
+        font-weight: bold;
+        color: #0f172a;
+        margin-bottom: 3px;
+      }
+
+      .client-details {
+        font-size: 8.5pt;
+        color: #64748b;
+        line-height: 1.55;
+      }
+
+      .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 18px;
+      }
+
+      .items-table thead {
+        display: table-header-group;
+      }
+
+      .items-table th {
+        background: #4f46e5;
+        color: white;
+        font-size: 8.5pt;
+        font-weight: bold;
+        padding: 9px 8px;
+        border: 1px solid #4338ca;
+      }
+
+      .items-table td {
+        padding: 8px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 8.8pt;
+      }
+
+      .items-table tr:nth-child(even) td {
+        background: #f8fafc;
+      }
+
+      .summary-area {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+
+      .summary-area td {
+        vertical-align: top;
+      }
+
+      .payment-box {
+        width: 55%;
+        padding-right: 25px;
+      }
+
+      .totals-box {
+        width: 45%;
+      }
+
+      .box-title {
+        font-size: 8pt;
+        font-weight: bold;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+      }
+
+      .payment-info {
+        font-size: 8.5pt;
+        color: #64748b;
+        line-height: 1.6;
+      }
+
+      .totals {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .totals td {
+        padding: 5px 8px;
+        font-size: 8.8pt;
+      }
+
+      .total-row td {
+        padding-top: 9px;
+        border-top: 2px solid #cbd5e1;
+        font-size: 12pt;
+        font-weight: bold;
+        color: #4f46e5;
+      }
+
+      .balance-row td {
+        padding-top: 7px;
+        font-weight: bold;
+        color: #dc2626;
+      }
+
+      .notes {
+        margin-top: 22px;
+        padding: 12px 14px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 8.5pt;
+        color: #64748b;
+      }
+
+      .signature-area {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 35px;
+      }
+
+      .signature-area td {
+        width: 50%;
+        vertical-align: bottom;
+      }
+
+      .signature {
+        text-align: right;
+      }
+
+      .signature img {
+        max-width: 130px;
+        max-height: 55px;
+        margin-bottom: 5px;
+      }
+
+      .signature-line {
+        width: 150px;
+        border-top: 1px solid #94a3b8;
+        margin-left: auto;
+        padding-top: 5px;
         font-size: 8pt;
         color: #64748b;
       }
-    }
-    body {
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      color: #1e293b;
-      margin: 0;
-      padding: 0;
-      font-size: 10pt;
-      line-height: 1.5;
-    }
-    .header-table {
-      width: 100%;
-      margin-bottom: 20px;
-      border-collapse: collapse;
-    }
-    .header-table td {
-      vertical-align: top;
-    }
-    .biz-logo {
-      max-height: 60px;
-      margin-bottom: 10px;
-    }
-    .biz-name {
-      font-size: 16pt;
-      font-weight: bold;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
-    .doc-title {
-      font-size: 20pt;
-      font-weight: bold;
-      color: #4f46e5;
-      text-align: right;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .doc-meta {
-      text-align: right;
-      font-size: 9pt;
-      color: #475569;
-    }
-    .section-divider {
-      border-top: 2px solid #e2e8f0;
-      margin: 15px 0;
-    }
-    .client-box {
-      background-color: #f8fafc;
-      border-radius: 6px;
-      padding: 12px 16px;
-      margin-bottom: 20px;
-    }
-    .client-title {
-      font-size: 8pt;
-      font-weight: bold;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-    .items-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-    }
-    .items-table th {
-      background-color: #4f46e5;
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 9pt;
-      padding: 8px 12px;
-      text-align: left;
-    }
-    .items-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 9.5pt;
-    }
-    .items-table tr:nth-child(even) {
-      background-color: #f8fafc;
-    }
-    .summary-table {
-      width: 40%;
-      margin-left: auto;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-    }
-    .summary-table td {
-      padding: 6px 12px;
-      font-size: 9.5pt;
-    }
-    .summary-table .total-row {
-      font-weight: bold;
-      font-size: 11pt;
-      color: #4f46e5;
-      border-top: 2px solid #cbd5e1;
-    }
-    .footer-notes {
-      margin-top: 30px;
-      font-size: 8.5pt;
-      color: #64748b;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 10px;
-    }
-  </style>
-</head>
-<body>
 
-  <!-- PART 1: Business Header -->
-  <table class="header-table">
-    <tr>
-      <td>
-        {% if business.logo_url %}
-        <img src="{{ business.logo_url }}" class="biz-logo" alt="Logo">
-        {% endif %}
-        <div class="biz-name">{{ business.business_name }}</div>
-        <div>{{ business.address or '' }}</div>
-        <div>Phone: {{ business.phone or 'N/A' }} | Email: {{ business.email or 'N/A' }}</div>
-        {% if business.gst_number %}
-        <div>GSTIN: <strong>{{ business.gst_number }}</strong></div>
-        {% endif %}
-      </td>
-      <td>
-        <div class="doc-title">{{ document.document_type }}</div>
-        <div class="doc-meta">
-          <div><strong># {{ document.document_number }}</strong></div>
-          <div>Date: {{ document.document_date or 'N/A' }}</div>
-          <div>Status: <span style="color: #10b981; font-weight: bold;">{{ document.payment_status }}</span></div>
-        </div>
-      </td>
-    </tr>
-  </table>
+      .stamp {
+        max-width: 100px;
+        max-height: 70px;
+        margin-left: 10px;
+      }
 
-  <div class="section-divider"></div>
+      .thank-you {
+        margin-top: 25px;
+        text-align: center;
+        font-size: 8.5pt;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
 
-  <!-- PART 2: Client Info -->
-  {% if client %}
-  <div class="client-box">
-    <div class="client-title">Billed To:</div>
-    <div style="font-size: 11pt; font-weight: bold; color: #0f172a;">{{ client.name }}</div>
-    <div>{{ client.address or '' }}</div>
-    <div>Phone: {{ client.phone or 'N/A' }} | Email: {{ client.email or 'N/A' }}</div>
-    {% if client.gst_number %}
-    <div>GSTIN: <strong>{{ client.gst_number }}</strong></div>
-    {% endif %}
-  </div>
-  {% endif %}
+  <body>
+    <div class="top-line"></div>
 
-  <!-- PART 3: Dynamic Item Table -->
-  {% for table in document.tables %}
-  <table class="items-table">
-    <thead>
+    <!-- BUSINESS + INVOICE HEADER -->
+    <table class="header">
       <tr>
-        {% for col in table.columns %}
-        <th style="text-align: {{ col.alignment }}; width: {{ col.width }}px;">{{ col.name }}</th>
-        {% endfor %}
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in table.rows %}
-      <tr>
-        {% for col in table.columns %}
-        <td style="text-align: {{ col.alignment }};">
-          {{ row.cell_data.get(col.name, '') }}
+        <td class="business">
+          {% if business.logo_url %}
+          <img src="{{ business.logo_url }}" class="logo" alt="Business Logo" />
+          {% endif %}
+
+          <div class="business-name">
+            {{ business.business_name or 'Business Name' }}
+          </div>
+
+          <div class="business-details">
+            {% if business.address %} {{ business.address }}<br />
+            {% endif %} {% if business.phone %} Phone: {{ business.phone }} {%
+            endif %} {% if business.email %} {% if business.phone %} | {% endif
+            %} Email: {{ business.email }} {% endif %} {% if business.gst_number
+            %}
+            <br />
+            GSTIN:
+            <strong>{{ business.gst_number }}</strong>
+            {% endif %}
+          </div>
+          {% if business.description %}
+          <div class="business-description">{{ business.description }}</div>
+          {% endif %}
         </td>
-        {% endfor %}
+
+        <td class="invoice-head">
+          <div class="invoice-title">{{ document.document_type }}</div>
+
+          <div class="invoice-number"># {{ document.document_number }}</div>
+
+          <div class="invoice-meta">
+            <div>
+              <strong>Date:</strong>
+              {{ document.document_date or 'N/A' }}
+            </div>
+
+            <div>
+              <strong>Status:</strong>
+              <span class="status">
+                {{ document.payment_status or 'Unpaid' }}
+              </span>
+            </div>
+          </div>
+        </td>
       </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% endfor %}
+    </table>
 
-  <!-- PART 4: Summary & Payments -->
-  <table class="summary-table">
-    <tr>
-      <td>Subtotal:</td>
-      <td style="text-align: right;">{{ business.currency }} {{ "%.2f"|format(document.subtotal) }}</td>
-    </tr>
-    {% if document.discount_amount > 0 %}
-    <tr>
-      <td>Discount:</td>
-      <td style="text-align: right;">- {{ business.currency }} {{ "%.2f"|format(document.discount_amount) }}</td>
-    </tr>
+    <div class="divider"></div>
+
+    <!-- CLIENT -->
+    {% if client %}
+    <table class="client-table">
+      <tr>
+        <td>
+          <div class="client-label">Bill To</div>
+
+          <div class="client-name">{{ client.name or 'Client' }}</div>
+
+          <div class="client-details">
+            {% if client.address %} {{ client.address }}<br />
+            {% endif %} {% if client.phone %} Phone: {{ client.phone }} {% endif
+            %} {% if client.email %} {% if client.phone %} | {% endif %} Email:
+            {{ client.email }} {% endif %} {% if client.gst_number %}
+            <br />
+            GSTIN:
+            <strong>{{ client.gst_number }}</strong>
+            {% endif %}
+          </div>
+        </td>
+
+        <td>
+          <div class="client-label">Invoice Information</div>
+
+          <div class="client-details">
+            <strong>Invoice:</strong>
+            {{ document.document_number }}<br />
+
+            <strong>Date:</strong>
+            {{ document.document_date or 'N/A' }}<br />
+
+            <strong>Payment Status:</strong>
+            {{ document.payment_status or 'Unpaid' }}
+          </div>
+        </td>
+      </tr>
+    </table>
     {% endif %}
-    {% if document.tax_amount > 0 %}
-    <tr>
-      <td>Tax / GST:</td>
-      <td style="text-align: right;">+ {{ business.currency }} {{ "%.2f"|format(document.tax_amount) }}</td>
-    </tr>
+
+    <!-- ITEMS -->
+    {% for table in document.tables %}
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          {% for col in table.columns %}
+
+          <th
+            style="
+            text-align: {{ col.alignment }};
+            width: {{ col.width }}px;
+          "
+          >
+            {{ col.name }}
+          </th>
+
+          {% endfor %}
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for row in table.rows %}
+
+        <tr>
+          {% for col in table.columns %}
+
+          <td style="text-align: {{ col.alignment }};">
+            {{ row.cell_data.get(col.name, '') }}
+          </td>
+
+          {% endfor %}
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% endfor %}
+
+    <!-- SUMMARY -->
+    <table class="summary-area">
+      <tr>
+        <td class="payment-box">
+          {% if business.payment_info %}
+
+          <div class="box-title">Payment Information</div>
+
+          <div class="payment-info">{{ business.payment_info }}</div>
+
+          {% endif %}
+        </td>
+
+        <td class="totals-box">
+          <table class="totals">
+            {# -------------------------------------------------------
+            CALCULATION DETAILS Read the calculation settings saved on THIS
+            document. This keeps old invoices independent from later settings
+            changes in Business Settings.
+            -------------------------------------------------------- #} {% set
+            calc = document.metadata_json.get('calculation_settings', {}) %} {%
+            set currency = business.currency or 'INR' %} {% set subtotal =
+            document.subtotal or 0 %} {% set discount_amount =
+            document.discount_amount or 0 %} {% set taxable_amount = subtotal -
+            discount_amount %} {% set discount_rate = calc.get('discount_rate',
+            0) %} {% set tax1_enabled = calc.get('tax_1_enabled', false) %} {%
+            set tax1_name = calc.get('tax_1_name', 'Tax 1') %} {% set tax1_rate
+            = calc.get('tax_1_rate', 0) %} {% set tax2_enabled =
+            calc.get('tax_2_enabled', false) %} {% set tax2_name =
+            calc.get('tax_2_name', 'Tax 2') %} {% set tax2_rate =
+            calc.get('tax_2_rate', 0) %} {# Tax values are calculated from the
+            document's saved rates. The document.total/tax values remain the
+            source of truth. #} {% set tax1_amount = (taxable_amount * tax1_rate
+            / 100) %} {% set tax2_amount = (taxable_amount * tax2_rate / 100) %}
+
+            <tr>
+              <td>Subtotal</td>
+              <td style="text-align: right">
+                {{ currency }} {{ "%.2f"|format(subtotal) }}
+              </td>
+            </tr>
+
+            {% if document.discount_type == 'percentage' and discount_amount > 0
+            %}
+            <tr>
+              <td>
+                Discount
+                <span style="color: #64748b">
+                  ({{ "%.2f"|format(discount_rate) }}%)
+                </span>
+              </td>
+              <td style="text-align: right">
+                - {{ currency }} {{ "%.2f"|format(discount_amount) }}
+              </td>
+            </tr>
+            {% elif discount_amount > 0 %}
+            <tr>
+              <td>Discount</td>
+              <td style="text-align: right">
+                - {{ currency }} {{ "%.2f"|format(discount_amount) }}
+              </td>
+            </tr>
+            {% endif %} {% if discount_amount > 0 %}
+            <tr>
+              <td>Taxable Amount</td>
+              <td style="text-align: right">
+                {{ currency }} {{ "%.2f"|format(taxable_amount) }}
+              </td>
+            </tr>
+            {% endif %} {# Country-specific taxes #} {% if tax1_enabled %}
+            <tr>
+              <td>
+                {{ tax1_name }}
+                <span style="color: #64748b">
+                  ({{ "%.2f"|format(tax1_rate) }}%)
+                </span>
+              </td>
+              <td style="text-align: right">
+                + {{ currency }} {{ "%.2f"|format(tax1_amount) }}
+              </td>
+            </tr>
+            {% endif %} {% if tax2_enabled %}
+            <tr>
+              <td>
+                {{ tax2_name }}
+                <span style="color: #64748b">
+                  ({{ "%.2f"|format(tax2_rate) }}%)
+                </span>
+              </td>
+              <td style="text-align: right">
+                + {{ currency }} {{ "%.2f"|format(tax2_amount) }}
+              </td>
+            </tr>
+            {% endif %} {% if document.tax_amount and document.tax_amount > 0 %}
+            <tr>
+              <td><strong>Total Tax</strong></td>
+              <td style="text-align: right">
+                <strong>
+                  {{ currency }} {{ "%.2f"|format(document.tax_amount) }}
+                </strong>
+              </td>
+            </tr>
+            {% endif %}
+
+            <tr class="total-row">
+              <td>Total Amount</td>
+              <td style="text-align: right">
+                {{ currency }} {{ "%.2f"|format(document.total_amount or 0) }}
+              </td>
+            </tr>
+
+            <tr>
+              <td>Paid Amount</td>
+              <td style="text-align: right">
+                {{ currency }} {{ "%.2f"|format(document.paid_amount or 0) }}
+              </td>
+            </tr>
+
+            <tr class="balance-row">
+              <td>Balance Due</td>
+              <td style="text-align: right">
+                {{ currency }} {{ "%.2f"|format(document.balance_amount or 0) }}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    <!-- NOTES -->
+    {% if document.notes %}
+    <div class="notes">
+      <strong>Notes / Terms & Conditions</strong>
+      <br /><br />
+      {{ document.notes }}
+    </div>
     {% endif %}
-    <tr class="total-row">
-      <td>Total Amount:</td>
-      <td style="text-align: right;">{{ business.currency }} {{ "%.2f"|format(document.total_amount) }}</td>
-    </tr>
-    <tr>
-      <td>Paid Amount:</td>
-      <td style="text-align: right;">{{ business.currency }} {{ "%.2f"|format(document.paid_amount) }}</td>
-    </tr>
-    <tr style="font-weight: bold; color: #e11d48;">
-      <td>Balance Due:</td>
-      <td style="text-align: right;">{{ business.currency }} {{ "%.2f"|format(document.balance_amount) }}</td>
-    </tr>
-  </table>
 
-  {% if document.notes %}
-  <div class="footer-notes">
-    <strong>Terms & Conditions / Notes:</strong><br>
-    {{ document.notes }}
-  </div>
-  {% endif %}
+    <!-- TERMS & CONDITIONS -->
 
-</body>
+    {% if business.terms_and_conditions or document.notes %}
+
+    <div class="notes">
+      <strong>Terms & Conditions</strong>
+
+      <br /><br />
+
+      {% if business.terms_and_conditions %} {{ business.terms_and_conditions }}
+      {% endif %} {% if business.terms_and_conditions and document.notes %}
+      <br /><br />
+      {% endif %} {% if document.notes %}
+      <strong>Notes</strong>
+      <br />
+      {{ document.notes }} {% endif %}
+    </div>
+
+    {% endif %}
+
+    <!-- SIGNATURE -->
+    {% if business.signature_url or business.stamp_url %}
+
+    <table class="signature-area">
+      <tr>
+        <td></td>
+
+        <td class="signature">
+          {% if business.stamp_url %}
+          <img src="{{ business.stamp_url }}" class="stamp" alt="Stamp" />
+          {% endif %} {% if business.signature_url %}
+          <img src="{{ business.signature_url }}" alt="Signature" />
+          {% endif %}
+
+          <div class="signature-line">Authorized Signature</div>
+        </td>
+      </tr>
+    </table>
+
+    {% endif %}
+
+    <div class="thank-you">Thank you for your business.</div>
+  </body>
 </html>

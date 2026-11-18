@@ -1,18 +1,25 @@
+
 from fastapi import APIRouter, Query
-from src.dependencies import CurrentUserDep, DBSessionDep
+
+from src.dependencies import BusinessContextDep, DBSessionDep
 from src.modules.search.service import SearchService
-from src.modules.users.service import UserService
 
 router = APIRouter(prefix="/search", tags=["Global Search"])
 
 
 @router.get("")
 async def global_search(
-    current_user: CurrentUserDep,
+    context: BusinessContextDep,
     session: DBSessionDep,
-    q: str = Query("", description="Search term across documents, clients, items"),
+    q: str = Query(
+        "",
+        description="Search across permitted documents, clients and items",
+    ),
 ):
-    user_service = UserService(session)
-    user = await user_service.get_or_create_user(current_user)
     service = SearchService(session)
-    return await service.global_search(user.id, q)
+
+    return await service.global_search(
+        owner_user_id=context.owner_user_id,
+        query=q,
+        permissions=context.permissions,
+    )

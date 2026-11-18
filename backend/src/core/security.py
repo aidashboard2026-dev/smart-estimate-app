@@ -16,21 +16,29 @@ def initialize_firebase():
     try:
         import firebase_admin
         from firebase_admin import credentials
+        from pathlib import Path
 
-        if settings.FIREBASE_PROJECT_ID and settings.FIREBASE_PRIVATE_KEY:
-            cred = credentials.Certificate({
-                "type": "service_account",
-                "project_id": settings.FIREBASE_PROJECT_ID,
-                "client_email": settings.FIREBASE_CLIENT_EMAIL,
-                "private_key": settings.FIREBASE_PRIVATE_KEY.replace("\\n", "\n"),
-            })
-            firebase_admin.initialize_app(cred)
+        key_file = settings.FIREBASE_SERVICE_ACCOUNT_FILE
+
+        if key_file and Path(key_file).is_file():
+            cred = credentials.Certificate(key_file)
+            firebase_admin.initialize_app(
+                cred,
+                options=(
+                    {"projectId": settings.FIREBASE_PROJECT_ID}
+                    if settings.FIREBASE_PROJECT_ID
+                    else None
+                ),
+            )
             _firebase_initialized = True
             logger.info("Firebase Admin SDK initialized successfully.")
         else:
-            logger.warning("Firebase credentials not configured. Auth will operate in dev mode.")
-    except Exception as e:
-        logger.warning(f"Firebase initialization skipped: {str(e)}")
+            logger.warning(
+                "Firebase service-account JSON file not configured. "
+                "Firebase authentication is unavailable."
+            )
+    except Exception:
+        logger.exception("Firebase Admin SDK initialization failed.")
 
 
 class CurrentUser(BaseModel):
@@ -39,24 +47,17 @@ class CurrentUser(BaseModel):
     display_name: Optional[str] = None
     photo_url: Optional[str] = None
     role: str = "user"
+    email_verified: bool = False
 
 
 def verify_firebase_token(token: str) -> CurrentUser:
-    """Verify Firebase ID token or return mock user in dev mode."""
-    if settings.is_development and token == "dev-token":
-        # Development fallback
-        return CurrentUser(
-            uid="dev-user-001",
-            email="developer@example.com",
-            display_name="Dev Business Owner",
-            role="admin",
-        )
-
+    """Verify a Firebase ID token from Google or email/password sign-in."""
     if not settings.FIREBASE_PROJECT_ID:
         raise ValueError("Firebase authentication is not configured.")
 
     try:
         from firebase_admin import auth
+
         decoded = auth.verify_id_token(token)
         return CurrentUser(
             uid=decoded.get("uid"),
@@ -64,7 +65,12 @@ def verify_firebase_token(token: str) -> CurrentUser:
             display_name=decoded.get("name"),
             photo_url=decoded.get("picture"),
             role=decoded.get("role", "user"),
+            email_verified=decoded.get("email_verified", False),
         )
     except Exception as e:
         logger.error(f"Failed to verify token: {e}")
         raise ValueError(f"Invalid authentication token: {str(e)}")
+
+    # except Exception:
+    # logger.exception("Firebase token verification failed.")
+    # raise ValueError("Invalid authentication token.")

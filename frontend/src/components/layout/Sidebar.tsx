@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
-import { 
-  FileText, Plus, Search, Layers, Box, Settings, User, 
-  ChevronDown, Pin, Archive, Trash2, Copy, Edit3, Sparkles 
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  FileText, Plus, Search, Layers, Box, Settings, User,
+  ChevronDown, Pin, Archive, Tag, Trash2, Copy, Edit3,
+  Sparkles, LogOut, ChevronUp
 } from 'lucide-react';
+
+import { useAuthStore } from '../../stores/authStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useDocumentStore } from '../../stores/documentStore';
 import { documentService } from '../../services/documentService';
@@ -10,16 +13,27 @@ import { DocumentType } from '../../types/document';
 import { toast } from 'sonner';
 
 const DOCUMENT_TYPES: DocumentType[] = [
-  'Invoice', 'Quotation', 'Estimate', 'Receipt', 
+  'Invoice', 'Quotation', 'Estimate', 'Receipt',
   'Purchase Order', 'Delivery Note', 'Credit Note', 'Debit Note', 'Custom Document'
 ];
 
 export const Sidebar: React.FC = () => {
-  const { sidebarOpen, setSearchOpen, setAiPanelOpen, activeTab, setActiveTab } = useUIStore();
+  const { sidebarOpen, searchOpen, setSearchOpen, setAiPanelOpen, activeTab, setActiveTab } = useUIStore();
   const { documents, activeDocument, setDocuments, setActiveDocument } = useDocumentStore();
   const [newSectionOpen, setNewSectionOpen] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameTitle, setRenameTitle] = useState('');
+
+  const handleSelectDocument = async (doc: any) => {
+    try {
+      const fullDocument = await documentService.getDocument(doc.id);
+      setActiveDocument(fullDocument);
+      setActiveTab('workspace');
+    } catch (error) {
+      console.error('Failed to load document:', error);
+      toast.error('Failed to load document');
+    }
+  };
 
   const handleCreateSection = async (type: DocumentType) => {
     setNewSectionOpen(false);
@@ -72,6 +86,33 @@ export const Sidebar: React.FC = () => {
     }
   };
 
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target as Node)
+      ) {
+        setSearchOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [setSearchOpen]);
+
   const handleStartRename = (doc: any, e: React.MouseEvent) => {
     e.stopPropagation();
     setRenamingId(doc.id);
@@ -89,6 +130,34 @@ export const Sidebar: React.FC = () => {
     } catch (e) {
       toast.error('Failed to rename section');
     }
+  };
+
+  const {
+    user,
+    backendProfile,
+    businessContext,
+    logout
+  } = useAuthStore();
+
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+
+  const handleAccountLogout = async () => {
+    try {
+      await logout();
+      setAccountMenuOpen(false);
+      toast.success('Logged out successfully');
+    } catch (error) {
+      toast.error('Logout failed. Please try again.');
+    }
+  };
+
+  const handleAccountSettings = () => {
+    setActiveTab(
+      businessContext?.role === 'staff'
+        ? 'staff-settings'
+        : 'settings'
+    );
+    setAccountMenuOpen(false);
   };
 
   if (!sidebarOpen) return null;
@@ -116,7 +185,7 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Global Search Button */}
-      <div className="p-3">
+      <div className="p-3" ref={searchRef}>
         <button
           onClick={() => setSearchOpen(true)}
           className="w-full h-9 px-3 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 rounded-lg text-slate-400 flex items-center justify-between text-xs transition-all"
@@ -177,14 +246,12 @@ export const Sidebar: React.FC = () => {
                   <div
                     key={doc.id}
                     onClick={() => {
-                      setActiveDocument(doc);
-                      setActiveTab('workspace');
+                      void handleSelectDocument(doc);
                     }}
-                    className={`group relative px-3 py-2 rounded-lg text-xs cursor-pointer flex items-center justify-between transition-all ${
-                      isActive
-                        ? 'bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 font-medium'
-                        : 'text-slate-300 hover:bg-slate-800/80 hover:text-slate-100'
-                    }`}
+                    className={`group relative px-3 py-2 rounded-lg text-xs cursor-pointer flex items-center justify-between transition-all ${isActive
+                      ? 'bg-indigo-600/20 border border-indigo-500/40 text-indigo-200 font-medium'
+                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-slate-100'
+                      }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <FileText className={`w-4 h-4 shrink-0 ${isActive ? 'text-indigo-400' : 'text-slate-500'}`} />
@@ -227,51 +294,194 @@ export const Sidebar: React.FC = () => {
           </div>
         </div>
 
+
         {/* Global Navigation Links */}
         <div className="pt-2 border-t border-slate-800 space-y-1">
+          {/* Items */}
           <button
             onClick={() => setActiveTab('items')}
-            className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${
-              activeTab === 'items' ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-            }`}
+            className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${activeTab === 'items'
+                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+              }`}
           >
             <Box className="w-4 h-4" />
             <span>Items List</span>
           </button>
 
+          {/* Clients */}
           <button
             onClick={() => setActiveTab('clients')}
-            className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${
-              activeTab === 'clients' ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-            }`}
+            className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${activeTab === 'clients'
+                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+              }`}
           >
             <Layers className="w-4 h-4" />
             <span>Customers & Clients</span>
           </button>
 
+          {/* Offers */}
           <button
-            onClick={() => setActiveTab('settings')}
-            className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${
-              activeTab === 'settings' ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-            }`}
+            type="button"
+            onClick={() => setActiveTab('offers')}
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${activeTab === 'offers'
+                ? 'bg-indigo-600/15 text-indigo-400'
+                : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+              }`}
           >
-            <Settings className="w-4 h-4" />
-            <span>Settings</span>
+            <Tag className="h-4 w-4" />
+            <span>Offers</span>
           </button>
+
+          {/* Owner Navigation */}
+          {businessContext?.role === 'owner' && (
+            <>
+              <button
+                onClick={() => setActiveTab('staff-management')}
+                className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${activeTab === 'staff-management'
+                    ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  }`}
+              >
+                <User className="w-4 h-4" />
+                <span>Staff Management</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('settings')}
+                className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${activeTab === 'settings'
+                    ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  }`}
+              >
+                <Settings className="w-4 h-4" />
+                <span>Business Settings</span>
+              </button>
+            </>
+          )}
+
+          {/* Staff Navigation */}
+          {businessContext?.role === 'staff' && (
+            <button
+              onClick={() => setActiveTab('staff-settings')}
+              className={`w-full px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${activeTab === 'staff-settings'
+                  ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
+                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                }`}
+            >
+              <Settings className="w-4 h-4" />
+              <span>Staff Settings</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Account Footer */}
-      <div className="p-3 border-t border-slate-800 bg-slate-950/50 flex items-center justify-between">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-xs font-semibold text-slate-200">
-            <User className="w-4 h-4" />
+
+      {/* Account Footer */}
+      <div className="relative p-3 border-t border-slate-800 bg-slate-950/50">
+
+        {/* Account Dropdown */}
+        {accountMenuOpen && (
+          <div className="absolute bottom-full left-3 right-3 mb-2 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden z-50">
+
+            {/* User Information */}
+            <div className="p-4 border-b border-slate-800">
+              <div className="flex items-center gap-3">
+
+                {user?.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt="Profile"
+                    className="w-11 h-11 rounded-full object-cover border border-slate-700"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="w-11 h-11 rounded-full bg-indigo-600/20 flex items-center justify-center text-indigo-400">
+                    <User size={22} />
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-semibold text-white truncate">
+                    {user?.displayName || 'Smart Estimate User'}
+                  </div>
+
+                  <div className="text-xs text-slate-400 truncate">
+                    {user?.email || 'No email available'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Account Actions */}
+            <div className="p-2">
+
+              <button
+                type="button"
+                onClick={handleAccountSettings}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-slate-800 hover:text-white transition"
+              >
+                <Settings size={17} />
+                Account Settings
+              </button>
+
+              <div className="h-px bg-slate-800 my-2" />
+
+              <button
+                type="button"
+                onClick={handleAccountLogout}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition"
+              >
+                <LogOut size={17} />
+                Sign Out
+              </button>
+
+            </div>
           </div>
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-slate-200 truncate">Dev Owner</div>
-            <div className="text-[10px] text-slate-400 truncate">Pro Account</div>
+        )}
+
+        {/* Account Button */}
+        <button
+          type="button"
+          onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+          className="w-full flex items-center justify-between rounded-lg p-1.5 hover:bg-slate-800/70 transition"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+
+            {user?.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt="User profile"
+                className="w-7 h-7 rounded-full object-cover border border-slate-700"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-slate-200">
+                <User className="w-4 h-4" />
+              </div>
+            )}
+
+            <div className="min-w-0 text-left">
+              <div className="text-xs font-medium text-slate-200 truncate">
+                {user?.displayName ||
+                  user?.email?.split('@')[0] ||
+                  'Account'}
+              </div>
+
+              <div className="text-[10px] text-slate-400 truncate">
+                {backendProfile?.role || 'Signed In'}
+              </div>
+            </div>
           </div>
-        </div>
+
+          {accountMenuOpen ? (
+            <ChevronDown size={16} className="text-slate-400" />
+          ) : (
+            <ChevronUp size={16} className="text-slate-400" />
+          )}
+        </button>
       </div>
     </aside>
   );

@@ -1,36 +1,63 @@
-from typing import List
-from fastapi import APIRouter, HTTPException, status
-from src.dependencies import CurrentUserDep, DBSessionDep
+from typing import Annotated, List
+
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from src.dependencies import (
+    BusinessContext,
+    DBSessionDep,
+    require_permission,
+)
 from src.modules.payments.schemas import PaymentCreate, PaymentResponse
 from src.modules.payments.service import PaymentService
-from src.modules.users.service import UserService
 
 router = APIRouter(prefix="/documents", tags=["Payments"])
 
 
-@router.get("/{document_id}/payments", response_model=List[PaymentResponse])
+@router.get(
+    "/{document_id}/payments",
+    response_model=List[PaymentResponse],
+)
 async def list_payments(
     document_id: str,
-    current_user: CurrentUserDep,
+    context: Annotated[
+        BusinessContext,
+        Depends(require_permission("payments", "view")),
+    ],
     session: DBSessionDep,
 ):
-    user_service = UserService(session)
-    user = await user_service.get_or_create_user(current_user)
     service = PaymentService(session)
-    return await service.list_payments(user.id, document_id)
+
+    return await service.list_payments(
+        context.owner_user_id,
+        document_id,
+    )
 
 
-@router.post("/{document_id}/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{document_id}/payments",
+    response_model=PaymentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def record_payment(
     document_id: str,
     data: PaymentCreate,
-    current_user: CurrentUserDep,
+    context: Annotated[
+        BusinessContext,
+        Depends(require_permission("payments", "record")),
+    ],
     session: DBSessionDep,
 ):
-    user_service = UserService(session)
-    user = await user_service.get_or_create_user(current_user)
     service = PaymentService(session)
+
     try:
-        return await service.record_payment(user.id, document_id, data)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        return await service.record_payment(
+            owner_user_id=context.owner_user_id,
+            actor_user_id=context.actor_user_id,
+            document_id=document_id,
+            data=data,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        )

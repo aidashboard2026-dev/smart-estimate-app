@@ -56,15 +56,37 @@ export const api = axios.create({
 });
 
 // Automatically inject Authorization header if logged in
+
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('auth_token') || (import.meta.env.DEV ? 'dev-token' : null);
-  if (token) {
+  const token = localStorage.getItem('auth_token');
+
+  if (token && token !== 'dev-token') {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
+  // Let the browser set multipart/form-data boundary.
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    config.headers.delete('Content-Type');
+  }
+
   return config;
 });
 
+
 api.interceptors.response.use((response) => {
+  // Binary data must remain untouched
+  if (
+    response.config.responseType === 'blob' ||
+    response.config.responseType === 'arraybuffer' ||
+    response.data instanceof Blob
+  ) {
+    return response;
+  }
+
   const normalizedData = normalizeApiValue('', response.data);
-  return { ...response, data: normalizedData };
+
+  return {
+    ...response,
+    data: normalizedData,
+  };
 });
